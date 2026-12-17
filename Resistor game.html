@@ -1,0 +1,707 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>เกมประกอบแถบสีตัวต้านทาน 4 แถบสี — วิชาไฟฟ้าและอิเล็กทรอนิกส์เบื้องต้น</title>
+  <meta name="claude:search" content="เกมฝึกอ่านค่าตัวต้านทานแบบ 4 แถบสี สำหรับนักเรียน ปวช.1 วิชาไฟฟ้าและอิเล็กทรอนิกส์เบื้องต้น ผู้เล่นลากหรือคลิกสีไปวางบนตัวต้านทานให้ตรงกับค่าโอห์มที่โจทย์กำหนด มีโจทย์สุ่ม 3 ข้อ ตารางรหัสสี และสรุปคะแนน ลักษณะคล้ายแบบฝึกหัดโต้ตอบ resistor color code quiz" />
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --content: #f8fafc;
+      --border: #cbd5e1;
+      --text: #0f172a;
+      --muted: #475569;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --primary-text: #ffffff;
+      --success-bg: #ecfdf5;
+      --success-border: #10b981;
+      --success-text: #065f46;
+      --error-bg: #fff1f2;
+      --error-border: #f43f5e;
+      --error-text: #9f1239;
+      --warn-bg: #fffbeb;
+      --warn-border: #f59e0b;
+      --warn-text: #92400e;
+      --hover: #e2e8f0;
+    }
+
+    html { scroll-padding-top: env(safe-area-inset-top, 0px); }
+    :root { padding-top: env(safe-area-inset-top, 0px); padding-bottom: env(safe-area-inset-bottom, 0px); }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 20px 16px;
+      font-family: system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+    .container {
+      max-width: 820px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px 20px;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.06);
+    }
+    .header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .subtitle {
+      font-size: 12px;
+      color: var(--muted);
+    }
+    h1 {
+      margin: 2px 0 0;
+      font-size: 20px;
+      font-weight: 700;
+    }
+    .btn-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+    button {
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      border-radius: 8px;
+      padding: 8px 14px;
+      cursor: pointer;
+      transition: background 0.15s ease, opacity 0.15s ease, transform 0.1s ease;
+    }
+    button:active { transform: scale(0.98); }
+    .btn-outline {
+      background: var(--content);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+    .btn-outline:hover { background: var(--hover); }
+    .btn-primary {
+      background: var(--primary);
+      color: var(--primary-text);
+      border: 1px solid var(--primary);
+    }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .badge {
+      font-size: 13px;
+      font-weight: 700;
+      padding: 7px 14px;
+      border-radius: 8px;
+      background: var(--primary);
+      color: var(--primary-text);
+    }
+    .hidden { display: none !important; }
+
+    /* Reference Table */
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+      margin-top: 8px;
+    }
+    th, td {
+      padding: 7px 8px;
+      border-bottom: 1px solid var(--border);
+      text-align: center;
+    }
+    th:first-child, td:first-child { text-align: left; }
+    th { color: var(--muted); font-weight: 600; }
+    .swatch-mini {
+      display: inline-block;
+      width: 14px;
+      height: 14px;
+      border-radius: 3px;
+      border: 1px solid #94a3b8;
+      vertical-align: middle;
+      margin-right: 6px;
+    }
+
+    /* Game Area */
+    .top-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 14px;
+    }
+    .pill {
+      font-size: 12px;
+      font-weight: 700;
+      padding: 4px 12px;
+      border-radius: 999px;
+      background: var(--content);
+      border: 1px solid var(--border);
+    }
+    .target-box {
+      background: var(--content);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 16px;
+      margin-top: 8px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .target-value {
+      font-size: 22px;
+      font-weight: 800;
+      margin-top: 2px;
+    }
+
+    /* Resistor Visual */
+    .resistor-stage {
+      padding: 20px 0 10px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+    }
+    .resistor-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+    }
+    .lead {
+      height: 10px;
+      width: 56px;
+      background: linear-gradient(180deg, #e2e8f0, #94a3b8, #64748b);
+      border: 1px solid #64748b;
+    }
+    .lead-left { border-radius: 999px 0 0 999px; border-right: none; }
+    .lead-right { border-radius: 0 999px 999px 0; border-left: none; }
+    .resistor-body {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      width: 300px;
+      height: 96px;
+      padding: 0 20px;
+      border-radius: 18px;
+      border: 2px solid #92400e;
+      background: linear-gradient(180deg, #f3e0b5 0%, #dfc084 55%, #c8a25e 100%);
+      box-shadow: inset 0 -4px 8px rgba(120, 53, 15, 0.25);
+    }
+    .band-slot {
+      width: 34px;
+      height: 96px;
+      border: 2px dashed rgba(51, 65, 85, 0.65);
+      border-radius: 3px;
+      background: rgba(255, 255, 255, 0.35);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 700;
+      color: #334155;
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+    .band-slot.drag-over {
+      transform: scale(1.08);
+      box-shadow: 0 0 0 3px var(--primary);
+    }
+    .band-slot.selected-slot {
+      box-shadow: 0 0 0 3px var(--primary);
+    }
+    .band-spacer { width: 16px; }
+
+    .labels-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      width: 100%;
+      max-width: 520px;
+    }
+    .label-box {
+      background: var(--content);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px 8px;
+      text-align: center;
+      font-size: 12px;
+    }
+    .label-box .val { font-weight: 700; margin-top: 2px; }
+
+    /* Palette */
+    .palette-grid {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 8px;
+      margin-top: 8px;
+    }
+    @media (max-width: 600px) {
+      .palette-grid { grid-template-columns: repeat(3, 1fr); }
+      .labels-grid { grid-template-columns: repeat(2, 1fr); }
+      .resistor-body { width: 240px; padding: 0 12px; }
+      .lead { width: 32px; }
+    }
+    .color-chip {
+      padding: 10px 6px;
+      border: 1px solid rgba(15, 23, 42, 0.25);
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: grab;
+      user-select: none;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+    }
+    .color-chip:hover { transform: translateY(-2px); }
+
+    .feedback {
+      margin-top: 14px;
+      padding: 12px 14px;
+      border-radius: 10px;
+      border: 1px solid transparent;
+      font-size: 13px;
+    }
+    .feedback.success { background: var(--success-bg); border-color: var(--success-border); color: var(--success-text); }
+    .feedback.error { background: var(--error-bg); border-color: var(--error-border); color: var(--error-text); }
+    .feedback.warn { background: var(--warn-bg); border-color: var(--warn-border); color: var(--warn-text); }
+
+    .actions-footer {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+      margin-top: 16px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+    }
+
+    .summary-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--content);
+      font-size: 13px;
+      text-align: left;
+    }
+    .student-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      font-size: 13px;
+    }
+    .student-bar input {
+      padding: 6px 10px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: 13px;
+      background: var(--content);
+      color: var(--text);
+    }
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) {
+      --bg: #0f172a; --card: #1e293b; --content: #0f172a; --border: #475569;
+      --text: #f1f5f9; --muted: #94a3b8; --hover: #334155;
+      --success-bg: #064e3b; --success-text: #a7f3d0;
+      --error-bg: #4c0519; --error-text: #fecdd3;
+      --warn-bg: #451a03; --warn-text: #fde68a;
+      color-scheme: dark;
+      }
+    }
+    :root[data-theme="dark"] {
+      --bg: #0f172a; --card: #1e293b; --content: #0f172a; --border: #475569;
+      --text: #f1f5f9; --muted: #94a3b8; --hover: #334155;
+      --success-bg: #064e3b; --success-text: #a7f3d0;
+      --error-bg: #4c0519; --error-text: #fecdd3;
+      --warn-bg: #451a03; --warn-text: #fde68a;
+      color-scheme: dark;
+    }
+    @media print {
+      body { background: #fff; padding: 0; }
+      button, #paletteSection, #chartPanel { display: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+
+    <!-- Header -->
+    <header class="card header">
+      <div>
+        <div class="subtitle">วิชา ไฟฟ้าและอิเล็กทรอนิกส์เบื้องต้น • เรื่อง ตัวต้านทาน (Resistor) • ปวช.1</div>
+        <h1>เกมย้ายแถบสีตัวต้านทาน 4 แถบสี</h1>
+      </div>
+      <div class="btn-group">
+        <button id="rerollBtn" type="button" class="btn-outline">สุ่มโจทย์ใหม่</button>
+        <button id="toggleChartBtn" type="button" class="btn-outline">ตารางแถบสี (ใบเนื้อหา)</button>
+        <div id="scoreBadge" class="badge">คะแนน: 0 / 3</div>
+      </div>
+    </header>
+
+    <!-- Student Info (สำหรับส่งงาน) -->
+    <section class="card student-bar">
+      <label>ชื่อ-สกุล: <input id="studentName" type="text" placeholder="ระบุชื่อผู้ทำกิจกรรม" /></label>
+      <label>ชั้น: <input id="studentClass" type="text" placeholder="เช่น ปวช.1" style="width: 110px;" /></label>
+    </section>
+
+    <!-- Reference Chart -->
+    <section id="chartPanel" class="card hidden">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <strong style="font-size:14px;">ตารางรหัสสีตัวต้านทาน ชนิด 4 แถบสี (อ้างอิงใบเนื้อหา หน้าที่ 2)</strong>
+        <button id="closeChartBtn" type="button" class="btn-outline" style="padding:4px 10px; font-size:12px;">ปิด</button>
+      </div>
+      <div style="overflow-x:auto;">
+        <table>
+          <thead>
+            <tr>
+              <th>สี</th>
+              <th>แถบที่ 1</th>
+              <th>แถบที่ 2</th>
+              <th>แถบที่ 3 (ตัวคูณ)</th>
+              <th>แถบที่ 4 (คลาดเคลื่อน)</th>
+            </tr>
+          </thead>
+          <tbody id="chartBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Main Game -->
+    <main id="gameArea" class="card">
+      <div class="top-bar">
+        <span id="questionCounter" class="pill">ข้อที่ 1 / 3</span>
+        <span class="subtitle">ลากสีไปวางที่แถบ 1–4 หรือคลิกเลือกแถบแล้วคลิกสี</span>
+      </div>
+
+      <div>
+        <div id="questionContext" class="subtitle"></div>
+        <div class="target-box">
+          <div>
+            <div class="subtitle">โจทย์ที่กำหนด</div>
+            <div id="questionTarget" class="target-value"></div>
+          </div>
+          <button id="clearBandsBtn" type="button" class="btn-outline">ล้างแถบสี</button>
+        </div>
+      </div>
+
+      <div class="resistor-stage">
+        <div class="resistor-row">
+          <div class="lead lead-left"></div>
+          <div class="resistor-body">
+            <div data-band="0" class="band-slot" title="แถบที่ 1 (หลักที่ 1)"><span>1</span></div>
+            <div data-band="1" class="band-slot" title="แถบที่ 2 (หลักที่ 2)"><span>2</span></div>
+            <div data-band="2" class="band-slot" title="แถบที่ 3 (ตัวคูณ)"><span>×</span></div>
+            <div class="band-spacer"></div>
+            <div data-band="3" class="band-slot" title="แถบที่ 4 (ค่าความคลาดเคลื่อน)"><span>±%</span></div>
+          </div>
+          <div class="lead lead-right"></div>
+        </div>
+
+        <div class="labels-grid">
+          <div class="label-box"><div class="subtitle">แถบ 1 (หลักสิบ)</div><div id="label-0" class="val">-</div></div>
+          <div class="label-box"><div class="subtitle">แถบ 2 (หลักหน่วย)</div><div id="label-1" class="val">-</div></div>
+          <div class="label-box"><div class="subtitle">แถบ 3 (ตัวคูณ Ω)</div><div id="label-2" class="val">-</div></div>
+          <div class="label-box"><div class="subtitle">แถบ 4 (คลาดเคลื่อน)</div><div id="label-3" class="val">-</div></div>
+        </div>
+      </div>
+
+      <div id="paletteSection">
+        <div class="subtitle">
+          เลือกสีเพื่อลากไปวาง (หรือคลิกเพื่อใส่ในแถบที่เลือก: <strong id="activeBandHint" style="color:var(--text);">แถบที่ 1</strong>)
+        </div>
+        <div id="palette" class="palette-grid"></div>
+      </div>
+
+      <div id="feedbackBox" class="feedback hidden"></div>
+
+      <div class="actions-footer">
+        <button id="checkBtn" type="button" class="btn-primary">ตรวจคำตอบ</button>
+        <button id="nextBtn" type="button" class="btn-primary hidden">ข้อถัดไป</button>
+      </div>
+    </main>
+
+    <!-- Summary -->
+    <section id="summaryArea" class="card hidden" style="text-align:center;">
+      <h2 style="margin:0 0 8px;">สรุปผลการทำกิจกรรม</h2>
+      <div id="studentSummaryInfo" class="subtitle" style="margin-bottom:6px;"></div>
+      <p id="finalScoreText" style="font-size:18px; font-weight:700; margin:6px 0;"></p>
+      <p class="subtitle" style="max-width:540px; margin:0 auto 14px;">
+        ตัวต้านทานทำหน้าที่จำกัดหรือต้านทานการไหลของกระแสไฟฟ้าในวงจร มีหน่วยเป็นโอห์ม (Ω)
+        และไม่มีขั้วบวก-ลบ ก่อนต่อลงวงจรควรอ่านแถบสีหรือวัดค่าด้วยโอห์มมิเตอร์ให้ถูกต้อง
+      </p>
+      <div id="summaryList" style="display:flex; flex-direction:column; gap:8px; max-width:520px; margin:0 auto 16px;"></div>
+      <div class="btn-group" style="justify-content:center;">
+        <button id="printBtn" type="button" class="btn-outline">พิมพ์ / บันทึก PDF ส่งงาน</button>
+        <button id="restartBtn" type="button" class="btn-primary">เล่นใหม่อีกครั้ง (สุ่มโจทย์ใหม่)</button>
+      </div>
+    </section>
+
+  </div>
+
+  <script>
+    const COLORS = [
+      { id: 'black',  name: 'ดำ',     hex: '#18181b', text: '#ffffff', digit: 0, mult: 1,          multLabel: '×1',         tol: null },
+      { id: 'brown',  name: 'น้ำตาล', hex: '#78350f', text: '#ffffff', digit: 1, mult: 10,         multLabel: '×10',        tol: '±1%' },
+      { id: 'red',    name: 'แดง',    hex: '#dc2626', text: '#ffffff', digit: 2, mult: 100,        multLabel: '×100',       tol: '±2%' },
+      { id: 'orange', name: 'ส้ม',    hex: '#ea580c', text: '#ffffff', digit: 3, mult: 1000,       multLabel: '×1,000',     tol: null },
+      { id: 'yellow', name: 'เหลือง', hex: '#eab308', text: '#18181b', digit: 4, mult: 10000,      multLabel: '×10,000',    tol: null },
+      { id: 'green',  name: 'เขียว',  hex: '#16a34a', text: '#ffffff', digit: 5, mult: 100000,     multLabel: '×100,000',   tol: '±0.5%' },
+      { id: 'blue',   name: 'ฟ้า',    hex: '#2563eb', text: '#ffffff', digit: 6, mult: 1000000,    multLabel: '×1,000,000', tol: '±0.25%' },
+      { id: 'violet', name: 'ม่วง',   hex: '#7c3aed', text: '#ffffff', digit: 7, mult: 10000000,   multLabel: '×10⁷',       tol: '±0.1%' },
+      { id: 'grey',   name: 'เทา',    hex: '#6b7280', text: '#ffffff', digit: 8, mult: 100000000,  multLabel: '×10⁸',       tol: '±0.05%' },
+      { id: 'white',  name: 'ขาว',    hex: '#f8fafc', text: '#18181b', digit: 9, mult: 1000000000, multLabel: '×10⁹',       tol: null },
+      { id: 'gold',   name: 'ทอง',    hex: '#d4af37', text: '#18181b', digit: null, mult: null,    multLabel: '-',          tol: '±5%' },
+      { id: 'silver', name: 'เงิน',   hex: '#cbd5e1', text: '#18181b', digit: null, mult: null,    multLabel: '-',          tol: '±10%' }
+    ];
+
+    const DIGIT_COLORS = COLORS.filter(c => c.digit !== null);
+    const MULT_COLORS = COLORS.slice(0, 6);
+    const TOL_COLORS = COLORS.filter(c => c.id === 'gold' || c.id === 'silver');
+    const E12_PAIRS = [
+      [1, 0], [1, 2], [1, 5], [1, 8], [2, 2], [2, 7],
+      [3, 3], [3, 9], [4, 7], [5, 6], [6, 8], [8, 2]
+    ];
+    const CONTEXTS = [
+      'จงประกอบแถบสีตัวต้านทานเพื่อจำกัดกระแสไฟฟ้าให้หลอด LED ไม่ให้พังหรือไหม้',
+      'จงเลือกแถบสีตัวต้านทานสำหรับใช้งานในวงจรแบ่งแรงดันไฟฟ้า',
+      'จงประกอบแถบสีตัวต้านทานให้ตรงกับค่าที่ออกแบบไว้ในวงจร'
+    ];
+
+    function formatOhms(ohms) {
+      const full = `${ohms.toLocaleString('en-US')} Ω`;
+      if (ohms >= 1000000) return `${full} (${Number((ohms / 1000000).toFixed(2))} MΩ)`;
+      if (ohms >= 1000) return `${full} (${Number((ohms / 1000).toFixed(2))} kΩ)`;
+      return full;
+    }
+
+    function generateRandomQuestions(count = 3) {
+      const generated = [];
+      const usedKeys = new Set();
+      while (generated.length < count) {
+        const [d1, d2] = E12_PAIRS[Math.floor(Math.random() * E12_PAIRS.length)];
+        const multColor = MULT_COLORS[Math.floor(Math.random() * MULT_COLORS.length)];
+        const tolColor = TOL_COLORS[Math.floor(Math.random() * TOL_COLORS.length)];
+        const key = `${d1}${d2}-${multColor.id}-${tolColor.id}`;
+        if (usedKeys.has(key)) continue;
+        usedKeys.add(key);
+
+        const c1 = DIGIT_COLORS.find(c => c.digit === d1);
+        const c2 = DIGIT_COLORS.find(c => c.digit === d2);
+        const base = d1 * 10 + d2;
+        const formatted = formatOhms(base * multColor.mult);
+
+        generated.push({
+          context: `ข้อที่ ${generated.length + 1}: ${CONTEXTS[generated.length % CONTEXTS.length]}`,
+          targetText: `${formatted} ${tolColor.tol}`,
+          answer: [c1.id, c2.id, multColor.id, tolColor.id],
+          explain: `แถบ 1 ${c1.name} (${d1}), แถบ 2 ${c2.name} (${d2}) ได้ ${base} • แถบ 3 ${multColor.name} (${multColor.multLabel}) ได้ ${base} ${multColor.multLabel} = ${formatted} • แถบ 4 ${tolColor.name} (${tolColor.tol})`
+        });
+      }
+      return generated;
+    }
+
+    let QUESTIONS = generateRandomQuestions(3);
+    let currentIdx = 0;
+    let score = 0;
+    let selectedBand = 0;
+    let placed = [null, null, null, null];
+    let locked = false;
+    let results = [];
+
+    const bandSlots = document.querySelectorAll('.band-slot');
+    const paletteEl = document.getElementById('palette');
+    const checkBtn = document.getElementById('checkBtn');
+    const nextBtn = document.getElementById('nextBtn');
+    const feedbackBox = document.getElementById('feedbackBox');
+    const scoreBadge = document.getElementById('scoreBadge');
+
+    function getColor(id) { return COLORS.find(c => c.id === id); }
+
+    function renderChart() {
+      document.getElementById('chartBody').innerHTML = COLORS.map(c => `
+        <tr>
+          <td><span class="swatch-mini" style="background:${c.hex}"></span>${c.name}</td>
+          <td>${c.digit !== null ? c.digit : '-'}</td>
+          <td>${c.digit !== null ? c.digit : '-'}</td>
+          <td>${c.multLabel}</td>
+          <td>${c.tol || '-'}</td>
+        </tr>
+      `).join('');
+    }
+
+    function renderPalette() {
+      paletteEl.innerHTML = '';
+      COLORS.forEach(c => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.draggable = true;
+        btn.className = 'color-chip';
+        btn.style.backgroundColor = c.hex;
+        btn.style.color = c.text;
+        btn.textContent = c.name;
+
+        btn.addEventListener('dragstart', e => {
+          if (locked) { e.preventDefault(); return; }
+          e.dataTransfer.setData('text/plain', c.id);
+        });
+        btn.addEventListener('click', () => {
+          if (locked) return;
+          assignColor(selectedBand, c.id);
+          const nextEmpty = placed.findIndex((val, i) => i > selectedBand && val === null);
+          if (nextEmpty !== -1) selectBand(nextEmpty);
+          else if (selectedBand < 3) selectBand(selectedBand + 1);
+        });
+        paletteEl.appendChild(btn);
+      });
+    }
+
+    function selectBand(idx) {
+      selectedBand = idx;
+      bandSlots.forEach((slot, i) => slot.classList.toggle('selected-slot', i === idx && !locked));
+      document.getElementById('activeBandHint').textContent = `แถบที่ ${idx + 1}`;
+    }
+
+    function assignColor(bandIdx, colorId) {
+      placed[bandIdx] = colorId;
+      const color = getColor(colorId);
+      const slot = bandSlots[bandIdx];
+      slot.style.backgroundColor = color.hex;
+      slot.style.borderStyle = 'solid';
+      slot.style.borderColor = '#0f172a';
+      slot.querySelector('span').style.color = color.text;
+      document.getElementById(`label-${bandIdx}`).textContent = color.name;
+    }
+
+    function clearBands() {
+      if (locked) return;
+      placed = [null, null, null, null];
+      bandSlots.forEach((slot, i) => {
+        slot.style.backgroundColor = 'rgba(255,255,255,0.35)';
+        slot.style.borderStyle = 'dashed';
+        slot.style.borderColor = 'rgba(51,65,85,0.65)';
+        slot.querySelector('span').style.color = '#334155';
+        document.getElementById(`label-${i}`).textContent = '-';
+      });
+      feedbackBox.classList.add('hidden');
+      selectBand(0);
+    }
+
+    bandSlots.forEach((slot, idx) => {
+      slot.addEventListener('click', () => { if (!locked) selectBand(idx); });
+      slot.addEventListener('dragover', e => {
+        if (locked) return;
+        e.preventDefault();
+        slot.classList.add('drag-over');
+      });
+      slot.addEventListener('dragleave', () => slot.classList.remove('drag-over'));
+      slot.addEventListener('drop', e => {
+        e.preventDefault();
+        slot.classList.remove('drag-over');
+        if (locked) return;
+        const colorId = e.dataTransfer.getData('text/plain');
+        if (colorId) { assignColor(idx, colorId); selectBand(idx); }
+      });
+    });
+
+    function loadQuestion(idx) {
+      currentIdx = idx;
+      locked = false;
+      const q = QUESTIONS[idx];
+      document.getElementById('questionCounter').textContent = `ข้อที่ ${idx + 1} / ${QUESTIONS.length}`;
+      document.getElementById('questionContext').textContent = q.context;
+      document.getElementById('questionTarget').textContent = q.targetText;
+      checkBtn.classList.remove('hidden');
+      nextBtn.classList.add('hidden');
+      clearBands();
+    }
+
+    checkBtn.addEventListener('click', () => {
+      if (placed.some(v => v === null)) {
+        feedbackBox.className = 'feedback warn';
+        feedbackBox.textContent = 'กรุณาใส่สีให้ครบทั้ง 4 แถบก่อนตรวจคำตอบ';
+        return;
+      }
+      locked = true;
+      selectBand(-1);
+      const q = QUESTIONS[currentIdx];
+      const isCorrect = placed.every((v, i) => v === q.answer[i]);
+      if (isCorrect) {
+        score++;
+        scoreBadge.textContent = `คะแนน: ${score} / ${QUESTIONS.length}`;
+        feedbackBox.className = 'feedback success';
+        feedbackBox.innerHTML = `<strong>ถูกต้อง! เก่งมาก</strong><br>${q.explain}`;
+      } else {
+        const correctNames = q.answer.map(id => getColor(id).name).join(' - ');
+        feedbackBox.className = 'feedback error';
+        feedbackBox.innerHTML = `<strong>ยังไม่ถูกต้อง — คำตอบที่ถูกคือ: ${correctNames}</strong><br>${q.explain}`;
+      }
+      results.push({ target: q.targetText, isCorrect, answerNames: q.answer.map(id => getColor(id).name).join(' - ') });
+      checkBtn.classList.add('hidden');
+      nextBtn.textContent = currentIdx < QUESTIONS.length - 1 ? 'ข้อถัดไป' : 'ดูสรุปคะแนน';
+      nextBtn.classList.remove('hidden');
+    });
+
+    nextBtn.addEventListener('click', () => {
+      if (currentIdx < QUESTIONS.length - 1) loadQuestion(currentIdx + 1);
+      else showSummary();
+    });
+
+    function showSummary() {
+      document.getElementById('gameArea').classList.add('hidden');
+      document.getElementById('summaryArea').classList.remove('hidden');
+      const name = document.getElementById('studentName').value.trim();
+      const cls = document.getElementById('studentClass').value.trim();
+      document.getElementById('studentSummaryInfo').textContent =
+        (name || cls) ? `ผู้ทำกิจกรรม: ${name || '-'} ${cls ? `(${cls})` : ''}` : '';
+      document.getElementById('finalScoreText').textContent = `ได้คะแนน ${score} เต็ม ${QUESTIONS.length} คะแนน`;
+      document.getElementById('summaryList').innerHTML = results.map((r, i) => `
+        <div class="summary-item">
+          <div>
+            <strong>ข้อ ${i + 1}: ${r.target}</strong>
+            <div class="subtitle">แถบสี: ${r.answerNames}</div>
+          </div>
+          <strong style="color:${r.isCorrect ? '#059669' : '#e11d48'}">${r.isCorrect ? 'ผ่าน' : 'ผิด'}</strong>
+        </div>
+      `).join('');
+    }
+
+    function startNewRound() {
+      QUESTIONS = generateRandomQuestions(3);
+      score = 0;
+      results = [];
+      scoreBadge.textContent = `คะแนน: 0 / ${QUESTIONS.length}`;
+      document.getElementById('summaryArea').classList.add('hidden');
+      document.getElementById('gameArea').classList.remove('hidden');
+      loadQuestion(0);
+    }
+
+    document.getElementById('printBtn').addEventListener('click', () => window.print());
+    document.getElementById('restartBtn').addEventListener('click', startNewRound);
+    document.getElementById('rerollBtn').addEventListener('click', startNewRound);
+    document.getElementById('clearBandsBtn').addEventListener('click', clearBands);
+    document.getElementById('toggleChartBtn').addEventListener('click', () => document.getElementById('chartPanel').classList.toggle('hidden'));
+    document.getElementById('closeChartBtn').addEventListener('click', () => document.getElementById('chartPanel').classList.add('hidden'));
+
+    renderChart();
+    renderPalette();
+    loadQuestion(0);
+  </script>
+</body>
+</html>
